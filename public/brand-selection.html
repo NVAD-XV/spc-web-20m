@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+     <title>IronxSlot - Chọn Sảnh</title>
+    <link rel="icon" type="image/png" href="/assets/images/icon-nohu.png">
+    
+    <!-- CSS Chung -->
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/user.css"> 
+        <link rel="stylesheet" href="/css/analysis.css">
+    <link rel="stylesheet" href="/css/analysis-slot.css">
+    <link rel="stylesheet" href="/css/analysis-soccer.css">
+    <link rel="stylesheet" href="/css/analysis-pilot.css">
+    <link rel="manifest" href="/manifest.json">
+</head><body class="brand-selection-page">
+    <link rel="stylesheet" href="/css/brand-selection-final.css">
+    <link rel="stylesheet" href="/css/brand-selection-ui.css">
+    <div id="page-background"></div>
+    <div id="space-dust-overlay"></div>
+    <div id="background-effects"></div>
+    <div id="grid-overlay"></div>
+    
+    <div class="video-overlay"></div>
+    <div class="shooting-stars">
+        <span class="star"></span><span class="star"></span><span class="star"></span><span class="star"></span><span class="star"></span>
+        <span class="star"></span><span class="star"></span><span class="star"></span><span class="star"></span><span class="star"></span>
+        <span class="star"></span><span class="star"></span><span class="star"></span><span class="star"></span><span class="star"></span>
+        <span class="star"></span><span class="star"></span><span class="star"></span><span class="star"></span><span class="star"></span>
+    </div>
+
+    <header class="header fadeIn">
+        <div class="header-left"><div id="welcome-message">Chào, ...</div></div>
+        <div class="header-center"><div id="live-clock-container"></div></div>
+        <div class="header-right">
+             <div class="header-right-content">
+                <button class="logout-button">Đăng Xuất</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="carousel-main-content fadeIn" style="animation-delay: 0.2s;">
+        <h2 class="main-title">CHỌN SẢNH GAME</h2>
+        <div class="carousel-container">
+            <div class="brand-slider" id="brand-slider">
+                <!-- Javascript sẽ render thẻ bài vào đây -->
+            </div>
+        </div>
+        <div class="carousel-controls">
+            <button id="prev-btn" class="control-btn"><span class="arrow">&#9664;</span> BACK</button>
+            <button id="next-btn" class="control-btn">NEXT <span class="arrow">&#9654;</span></button>
+        </div>
+    </main>
+    
+    <!-- Modal Thông Báo Lỗi -->
+    <div id="alertModal" class="modal">
+        <div class="modal-content fadeIn">
+            <span class="close-btn" id="closeAlertModal">&times;</span>
+            <h3 style="color: var(--primary-red); text-align: center;">Thông Báo</h3>
+            <p id="alertModalMessage" style="text-align: center; margin-top: 15px; line-height: 1.6;"></p>
+            <button id="confirmAlertModal" class="btn-primary" style="margin-top: 20px;">Đã Hiểu</button>
+        </div>
+    </div>
+
+    <!-- Modal Chọn Loại Game -->
+    <div id="categoryChoiceModal" class="modal">
+        <div class="modal-content fadeIn">
+            <h3 style="color: #fff; font-family: 'Poppins', sans-serif; text-shadow: 0 0 10px var(--primary-red);">CHỌN LOẠI GAME</h3>
+            <div style="display: flex; flex-direction: column; gap: 20px; margin-top: 30px;">
+                <button id="select-nohu-btn" class="btn-primary category-button">
+                    <img src="/assets/images/icon-nohu.png" alt="Nổ Hũ">
+                    <span>NỔ HŨ</span>
+                </button>
+                <button id="select-banca-btn" class="btn-primary category-button">
+                    <img src="/assets/images/icon-banca.png" alt="Bắn Cá">
+                    <span>BẮN CÁ</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Terminal Bot -->
+    <div class="terminal-notification fadeIn" style="animation-delay: 0.5s;">
+        <div class="terminal-bot-icon"><img src="/assets/images/bot-icon.png" alt="Bot Icon"></div>
+        <div class="terminal-content">
+            <div class="terminal-header">Terminal</div>
+            <div class="terminal-body"><span id="terminal-message"></span><span class="cursor"></span></div>
+        </div>
+    </div>
+
+    <!-- === [THÊM MỚI] AUDIO ELEMENT === -->
+    <audio id="page-intro-voice" src="/assets/sounds/intro.mp3" preload="auto"></audio>
+
+    <!-- Scripts -->
+    <script src="/js/global.js"></script>
+    <!-- File JS mới tách ra -->
+    <script src="/js/brand-selection.js"></script>
+</body>
+
+     </html>

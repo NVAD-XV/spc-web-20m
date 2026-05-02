@@ -1,0 +1,626 @@
+
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IronxSlot - Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--red:#d90429;--red2:#a40606;--red-glow:rgba(217,4,41,0.35);--gold:#ffc300;--bg:#050505;--card:rgba(15,0,0,0.75);--border:rgba(217,4,41,0.25);--border2:rgba(255,255,255,0.08);--text:#f0f0f0;--muted:#888;--green:#00c97b;--blue:#378ADD;--sidebar-w:220px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Roboto',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow:hidden}
+#bg-grid{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(217,4,41,0.07) 1px,transparent 1px),linear-gradient(90deg,rgba(217,4,41,0.07) 1px,transparent 1px);background-size:32px 32px;animation:grid-shift 8s linear infinite}
+#bg-radial{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 70% 50% at 50% 0%,rgba(217,4,41,0.12),transparent 70%)}
+@keyframes grid-shift{0%,100%{opacity:.5;transform:translate(0,0)}50%{opacity:.9;transform:translate(2px,-1px)}}
+.shell{display:flex;height:100vh;position:relative;z-index:1}
+.sidebar{width:var(--sidebar-w);flex-shrink:0;background:rgba(8,0,0,0.92);border-right:1px solid var(--border);display:flex;flex-direction:column;backdrop-filter:blur(12px)}
+.logo{padding:22px 20px 18px;font-family:'Poppins',sans-serif;font-size:18px;font-weight:700;color:#fff;letter-spacing:1px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.logo-icon{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,var(--red2),var(--red));display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;box-shadow:0 0 12px var(--red-glow)}
+.logo span{color:var(--red)}
+.nav-label{font-size:10px;color:var(--muted);letter-spacing:2px;padding:16px 20px 6px;text-transform:uppercase}
+.nav a{display:flex;align-items:center;gap:10px;padding:10px 20px;font-size:13px;color:rgba(255,255,255,0.6);cursor:pointer;border-left:3px solid transparent;transition:all .2s;text-decoration:none}
+.nav a:hover{color:#fff;background:rgba(217,4,41,0.08);border-left-color:rgba(217,4,41,0.4)}
+.nav a.active{color:#fff;background:rgba(217,4,41,0.15);border-left-color:var(--red)}
+.nav a .ico{font-size:15px;width:20px;text-align:center}
+.nav a .badge-cnt{margin-left:auto;background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:1px 7px;border-radius:20px}
+.sidebar-footer{margin-top:auto;padding:16px 20px;border-top:1px solid var(--border);font-size:11px;color:var(--muted)}
+.sidebar-footer strong{display:block;color:var(--red);font-size:12px}
+.btn-logout{width:100%;margin-top:10px;padding:7px;border-radius:6px;background:rgba(217,4,41,0.12);border:1px solid var(--border);color:#ff6b6b;font-size:11px;cursor:pointer;font-family:'Roboto',sans-serif;transition:all .2s}
+.btn-logout:hover{background:rgba(217,4,41,0.25)}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 24px;background:rgba(8,0,0,0.8);border-bottom:1px solid var(--border);backdrop-filter:blur(12px);flex-shrink:0}
+.topbar-left h1{font-family:'Poppins',sans-serif;font-size:15px;font-weight:700;color:#fff;letter-spacing:.5px}
+.topbar-left p{font-size:11px;color:var(--muted);margin-top:1px}
+.topbar-right{display:flex;align-items:center;gap:12px}
+#live-time{font-size:11px;color:var(--muted);background:rgba(255,255,255,0.04);padding:5px 12px;border-radius:6px;border:1px solid var(--border2)}
+.admin-badge{display:flex;align-items:center;gap:8px;background:rgba(217,4,41,0.12);border:1px solid var(--border);padding:6px 14px;border-radius:8px;font-size:12px}
+.admin-dot{width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 6px var(--red);animation:blink 1.5s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.content{flex:1;overflow-y:auto;padding:20px 24px}
+.content::-webkit-scrollbar{width:4px}
+.content::-webkit-scrollbar-thumb{background:rgba(217,4,41,0.4);border-radius:4px}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;backdrop-filter:blur(8px);position:relative;overflow:hidden;transition:border-color .2s}
+.stat-card:hover{border-color:rgba(217,4,41,0.5)}
+.stat-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--clr,var(--red)),transparent);opacity:.7}
+.stat-card.blue::after{--clr:var(--blue)}.stat-card.green::after{--clr:var(--green)}.stat-card.gold::after{--clr:var(--gold)}
+.stat-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.stat-val{font-family:'Poppins',sans-serif;font-size:24px;font-weight:700;color:#fff}
+.stat-val.red{color:var(--red);text-shadow:0 0 12px var(--red-glow)}.stat-val.blue{color:var(--blue)}.stat-val.green{color:var(--green)}.stat-val.gold{color:var(--gold)}
+.stat-sub{font-size:11px;color:var(--muted);margin-top:3px}
+.toolbar{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.search-wrap{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.04);border:1px solid var(--border2);border-radius:8px;padding:7px 12px;flex:1;max-width:320px;transition:border-color .2s}
+.search-wrap:focus-within{border-color:rgba(217,4,41,0.5)}
+.search-wrap svg{width:14px;height:14px;opacity:.4;flex-shrink:0}
+.search-wrap input{background:transparent;border:none;outline:none;color:#fff;font-size:12px;font-family:'Roboto',sans-serif;width:100%}
+.search-wrap input::placeholder{color:var(--muted)}
+select.sel{background:rgba(255,255,255,0.04);border:1px solid var(--border2);border-radius:8px;padding:7px 12px;color:#fff;font-size:12px;font-family:'Roboto',sans-serif;cursor:pointer;outline:none;transition:border-color .2s}
+select.sel:hover{border-color:rgba(217,4,41,0.4)}
+select.sel option{background:#1a0000}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--border2);background:rgba(255,255,255,0.05);color:#fff;font-family:'Roboto',sans-serif;transition:all .2s;white-space:nowrap}
+.btn:hover{background:rgba(255,255,255,0.1)}
+.btn.primary{background:linear-gradient(90deg,var(--red2),var(--red));border-color:transparent;box-shadow:0 0 14px rgba(217,4,41,0.3)}
+.btn.primary:hover{box-shadow:0 0 20px rgba(217,4,41,0.5);transform:translateY(-1px)}
+.btn.excel{background:rgba(0,120,50,0.25);border-color:rgba(0,200,80,0.3);color:#00c97b}
+.btn.excel:hover{background:rgba(0,120,50,0.4)}
+.btn.sm{padding:4px 10px;font-size:11px}
+.btn.danger{background:rgba(217,4,41,0.15);border-color:rgba(217,4,41,0.35);color:#ff6b6b}
+.btn.danger:hover{background:rgba(217,4,41,0.3)}
+.btn.gold-btn{background:rgba(255,195,0,0.15);border-color:rgba(255,195,0,0.35);color:var(--gold)}
+.btn.gold-btn:hover{background:rgba(255,195,0,0.3)}
+.btn:disabled{opacity:.5;cursor:wait}
+.table-card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;backdrop-filter:blur(8px)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:900px}
+thead{background:rgba(217,4,41,0.08)}
+th{padding:10px 14px;text-align:left;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:10px 14px;border-bottom:1px solid rgba(255,255,255,0.04);font-size:12px;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(217,4,41,0.05)}
+.user-cell{display:flex;align-items:center;gap:10px}
+.avatar{width:32px;height:32px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:'Poppins',sans-serif;font-size:13px;font-weight:700;background:linear-gradient(135deg,var(--red2),var(--red));box-shadow:0 0 8px rgba(217,4,41,0.3)}
+.user-name{font-weight:500;color:#fff;font-size:13px}
+.user-id{font-size:10px;color:var(--muted)}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:.5px}
+.badge.active{background:rgba(0,201,123,0.15);color:var(--green);border:1px solid rgba(0,201,123,0.3)}
+.badge.banned{background:rgba(217,4,41,0.15);color:#ff6b6b;border:1px solid rgba(217,4,41,0.3)}
+.badge.pending{background:rgba(255,195,0,0.12);color:var(--gold);border:1px solid rgba(255,195,0,0.3)}
+.badge.vip{background:rgba(255,195,0,0.15);color:var(--gold);border:1px solid rgba(255,195,0,0.35)}
+.badge.admin-r{background:rgba(217,4,41,0.2);color:#ff9a9a;border:1px solid rgba(217,4,41,0.4)}
+.brand-pill{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700;background:rgba(55,138,221,0.15);color:var(--blue);border:1px solid rgba(55,138,221,0.25)}
+.coin-val{color:var(--gold);font-weight:500}
+.token-val{color:var(--blue);font-weight:500}
+.actions{display:flex;gap:5px;align-items:center}
+.table-footer{padding:10px 16px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);font-size:11px;color:var(--muted)}
+.empty{text-align:center;padding:50px;color:var(--muted)}
+.loading-row td{text-align:center;padding:40px;color:var(--muted)}
+.spinner{display:inline-block;width:20px;height:20px;border:2px solid rgba(217,4,41,0.3);border-top-color:var(--red);border-radius:50%;animation:spin .7s linear infinite;margin-right:8px;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* Modal */
+.modal-overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,0.75);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal{background:#0e0000;border:1px solid var(--border);border-radius:14px;padding:28px;width:100%;max-width:480px;box-shadow:0 0 40px rgba(217,4,41,0.2);max-height:90vh;overflow-y:auto;animation:modal-in .2s ease}
+.modal::-webkit-scrollbar{width:3px}
+.modal::-webkit-scrollbar-thumb{background:rgba(217,4,41,0.4);border-radius:3px}
+@keyframes modal-in{from{transform:scale(.95) translateY(10px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.modal-header h2{font-family:'Poppins',sans-serif;font-size:16px;font-weight:700;color:#fff}
+.modal-close{background:none;border:none;color:var(--muted);cursor:pointer;font-size:20px;line-height:1;padding:2px 6px;border-radius:4px;transition:color .2s}
+.modal-close:hover{color:#fff}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:11px;color:var(--muted);margin-bottom:6px;letter-spacing:.5px;text-transform:uppercase}
+.form-group input,.form-group select{width:100%;padding:9px 12px;background:rgba(255,255,255,0.04);border:1px solid var(--border2);border-radius:8px;color:#fff;font-size:13px;font-family:'Roboto',sans-serif;outline:none;transition:border-color .2s}
+.form-group input:focus,.form-group select:focus{border-color:rgba(217,4,41,0.6)}
+.form-group input::placeholder{color:#444}
+.form-group select option{background:#1a0000;color:#fff}
+.section-divider{border:none;border-top:1px solid var(--border);margin:16px 0 14px}
+.section-title{font-size:11px;color:var(--red);text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:12px}
+.modal-footer{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+.topup-info{background:rgba(255,255,255,0.03);border:1px solid var(--border2);border-radius:8px;padding:12px 14px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px}
+.topup-info span{color:var(--muted)}.topup-info strong{color:#fff}
+/* Pagination */
+.pagination{display:flex;align-items:center;gap:6px}
+.pg-btn{padding:4px 10px;border-radius:6px;border:1px solid var(--border2);background:transparent;color:var(--muted);cursor:pointer;font-size:11px;font-family:'Roboto',sans-serif;transition:all .2s}
+.pg-btn:hover,.pg-btn.active{background:rgba(217,4,41,0.2);border-color:var(--border);color:#fff}
+.pg-btn:disabled{opacity:.3;cursor:default}
+/* Toast */
+.toast{position:fixed;bottom:24px;right:24px;z-index:999;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:500;transform:translateY(80px);opacity:0;transition:all .3s;display:flex;align-items:center;gap:8px;box-shadow:0 4px 24px rgba(0,0,0,0.4);border:1px solid transparent}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.ok{background:#0d2e1c;color:var(--green);border-color:rgba(0,201,123,0.3)}
+.toast.err{background:#2e0808;color:#ff6b6b;border-color:rgba(217,4,41,0.3)}
+.toast.info{background:#0d1e2e;color:var(--blue);border-color:rgba(55,138,221,0.3)}
+</style>
+</head>
+<body>
+<div id="bg-grid"></div>
+<div id="bg-radial"></div>
+
+<div class="shell">
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="logo">
+    <div class="logo-icon">⚡</div>
+    Ironx<span>Admin</span>
+  </div>
+  <div style="padding:6px 0">
+    <div class="nav-label">Quản lý</div>
+    <div class="nav">
+      <a class="active"><span class="ico">👥</span> Người dùng <span class="badge-cnt" id="nav-cnt">0</span></a>
+      <a onclick="alert('Đang phát triển')"><span class="ico">📊</span> Thống kê</a>
+      <a onclick="alert('Đang phát triển')"><span class="ico">💎</span> VIP</a>
+      <a onclick="alert('Đang phát triển')"><span class="ico">🏷️</span> Thương hiệu</a>
+    </div>
+    <div class="nav-label">Hệ thống</div>
+    <div class="nav">
+      <a onclick="alert('Đang phát triển')"><span class="ico">📋</span> Lịch sử</a>
+      <a onclick="alert('Đang phát triển')"><span class="ico">⚙️</span> Cài đặt</a>
+    </div>
+  </div>
+  <div class="sidebar-footer">
+    <strong id="admin-name">Admin</strong>
+    IronxSlot v2.0
+    <button class="btn-logout" onclick="logout()">🚪 Đăng xuất</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <h1>Quản lý người dùng</h1>
+      <p>Thêm, sửa, xóa và nạp tiền cho user</p>
+    </div>
+    <div class="topbar-right">
+      <div id="live-time"></div>
+      <div class="admin-badge"><div class="admin-dot"></div><span>Admin Online</span></div>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Tổng users</div>
+        <div class="stat-val red" id="s-total">—</div>
+        <div class="stat-sub" id="s-reg-today">Hôm nay: 0</div>
+      </div>
+      <div class="stat-card blue">
+        <div class="stat-label">Đang hoạt động</div>
+        <div class="stat-val blue" id="s-active">—</div>
+        <div class="stat-sub" id="s-banned">Banned: 0</div>
+      </div>
+      <div class="stat-card gold">
+        <div class="stat-label">Tổng Coin</div>
+        <div class="stat-val gold" id="s-coins">—</div>
+        <div class="stat-sub">Toàn hệ thống</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-label">Thành viên VIP</div>
+        <div class="stat-val green" id="s-vip">—</div>
+        <div class="stat-sub" id="s-pending">Pending: 0</div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input id="search" placeholder="Tìm theo username, email, ID..." oninput="debounceSearch()">
+      </div>
+      <select class="sel" id="f-status" onchange="fetchUsers(1)">
+        <option value="">Tất cả trạng thái</option>
+        <option value="active">Hoạt động</option>
+        <option value="banned">Bị khóa</option>
+        <option value="pending">Chờ duyệt</option>
+      </select>
+      <select class="sel" id="f-role" onchange="fetchUsers(1)">
+        <option value="">Tất cả role</option>
+        <option value="user">User</option>
+        <option value="vip">VIP</option>
+        <option value="admin">Admin</option>
+      </select>
+      <div style="margin-left:auto;display:flex;gap:8px">
+        <button class="btn excel" onclick="exportCSV()">⬇ Xuất Excel</button>
+        <button class="btn primary" onclick="openAdd()">+ Thêm user</button>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Người dùng</th><th>Email / SĐT</th><th>Thương hiệu</th>
+              <th>💰 Coin</th><th>🏷️ Token</th><th>Nạp tổng</th>
+              <th>VIP</th><th>Trạng thái</th><th>Ngày ĐK</th><th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="tbl">
+            <tr class="loading-row"><td colspan="10"><span class="spinner"></span> Đang tải...</td></tr>
+          </tbody>
+        </table>
+        <div id="empty-state" class="empty" style="display:none">
+          <div style="font-size:32px;margin-bottom:10px">🔍</div>
+          <div>Không tìm thấy người dùng nào</div>
+        </div>
+      </div>
+      <div class="table-footer">
+        <span id="tbl-info">Đang tải...</span>
+        <div class="pagination" id="pagination"></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- MODAL: Thêm / Sửa user -->
+<div class="modal-overlay" id="modal-user">
+<div class="modal">
+  <div class="modal-header">
+    <h2 id="modal-user-title">Thêm người dùng</h2>
+    <button class="modal-close" onclick="closeModal('modal-user')">×</button>
+  </div>
+  <div class="form-row">
+    <div class="form-group"><label>Username *</label><input id="f-username" placeholder="tets123"></div>
+    <div class="form-group"><label>Họ tên</label><input id="f-name" placeholder="Nguyễn Văn A"></div>
+  </div>
+  <div class="form-row">
+    <div class="form-group"><label>Email</label><input id="f-email" type="email" placeholder="user@email.com"></div>
+    <div class="form-group"><label>Số điện thoại</label><input id="f-phone" placeholder="0912345678" maxlength="20"></div>
+  </div>
+  <div class="form-row">
+    <div class="form-group"><label>Mật khẩu</label><input id="f-pass" type="password" placeholder="••••••••"></div>
+    <div class="form-group"><label>Thương hiệu</label>
+      <select id="f-brand">
+        <option value="">-- Chưa gán --</option>
+        <option>MM88</option><option>78WIN</option><option>AU88</option><option>OK8386</option>
+        <option>RR88</option><option>XX88</option><option>QH88</option><option>F8BET</option>
+        <option>SHBET</option><option>188BET</option><option>FLY88</option><option>QQ88</option>
+        <option>U888</option><option>BL555</option><option>8KBET</option>
+      </select>
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-group"><label>Trạng thái</label>
+      <select id="f-status-u"><option value="active">Hoạt động</option><option value="pending">Chờ duyệt</option><option value="banned">Bị khóa</option></select>
+    </div>
+    <div class="form-group"><label>Vai trò</label>
+      <select id="f-role-u"><option value="user">User</option><option value="vip">VIP</option><option value="admin">Admin</option></select>
+    </div>
+  </div>
+  <hr class="section-divider">
+  <div class="section-title">💰 Số dư khởi tạo</div>
+  <div class="form-row">
+    <div class="form-group"><label>Coin</label><input id="f-coin" type="number" value="0" min="0"></div>
+    <div class="form-group"><label>Token</label><input id="f-token" type="number" value="0" min="0"></div>
+  </div>
+  <div class="form-group"><label>Tổng nạp (VND)</label><input id="f-deposit" type="number" value="0" min="0"></div>
+  <div class="modal-footer">
+    <button class="btn" onclick="closeModal('modal-user')">Hủy</button>
+    <button class="btn primary" id="btn-save-user" onclick="saveUser()">💾 Lưu</button>
+  </div>
+</div>
+</div>
+
+<!-- MODAL: Nạp Coin / Token -->
+<div class="modal-overlay" id="modal-topup">
+<div class="modal">
+  <div class="modal-header">
+    <h2>Nạp Coin & Token</h2>
+    <button class="modal-close" onclick="closeModal('modal-topup')">×</button>
+  </div>
+  <div class="topup-info">
+    <div><span>User: </span><strong id="tu-name"></strong></div>
+    <div><span>💰 Coin: </span><strong id="tu-coin" style="color:var(--gold)"></strong></div>
+    <div><span>🏷️ Token: </span><strong id="tu-token" style="color:var(--blue)"></strong></div>
+  </div>
+  <hr class="section-divider">
+  <div class="section-title">➕ Nạp thêm</div>
+  <div class="form-row">
+    <div class="form-group"><label>💰 Coin nạp thêm</label><input id="tu-add-coin" type="number" value="0" min="0"></div>
+    <div class="form-group"><label>🏷️ Token nạp thêm</label><input id="tu-add-token" type="number" value="0" min="0"></div>
+  </div>
+  <div class="form-group"><label>Tổng nạp thêm (VND)</label><input id="tu-add-deposit" type="number" value="0" min="0"></div>
+  <div class="form-group"><label>Ghi chú</label><input id="tu-note" placeholder="Lý do nạp (tùy chọn)"></div>
+  <div class="modal-footer">
+    <button class="btn" onclick="closeModal('modal-topup')">Hủy</button>
+    <button class="btn primary" id="btn-topup" onclick="doTopup()">✅ Xác nhận nạp</button>
+  </div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = '';
+let TOKEN = localStorage.getItem('ironx_token');
+let editId = null, topupId = null, currentPage = 1;
+let searchTimer = null;
+
+// ── Auth check ──────────────────────────────────────────────
+(function(){
+  if(!TOKEN){ window.location.href='/'; return; }
+  const admin = JSON.parse(localStorage.getItem('ironx_admin')||'{}');
+  document.getElementById('admin-name').textContent = admin.username || 'Admin';
+})();
+
+function logout(){
+  localStorage.removeItem('ironx_token');
+  localStorage.removeItem('ironx_admin');
+  window.location.href = '/';
+}
+
+// ── Helpers ─────────────────────────────────────────────────
+function apiFetch(url, opts={}){
+  return fetch(API + url, {
+    ...opts,
+    headers: { 'Content-Type':'application/json', 'Authorization':'Bearer '+TOKEN, ...(opts.headers||{}) }
+  }).then(async r => {
+    if(r.status===401){ logout(); throw new Error('Phiên đăng nhập hết hạn'); }
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.error || 'Lỗi server');
+    return d;
+  });
+}
+
+function fmt(n){ return Number(n||0).toLocaleString('vi-VN'); }
+function fmtVnd(n){
+  const v = Number(n||0);
+  if(v>=1000000) return (v/1000000).toFixed(1).replace('.0','')+'tr';
+  if(v>=1000) return Math.round(v/1000)+'k';
+  return v;
+}
+
+function toast(msg, type='ok'){
+  const t = document.getElementById('toast');
+  t.className = `toast ${type}`;
+  const icons={ok:'✓',err:'✕',info:'ℹ'};
+  t.innerHTML = `<span>${icons[type]||'•'}</span> ${msg}`;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2800);
+}
+
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+
+function debounceSearch(){
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(()=>fetchUsers(1), 400);
+}
+
+// ── Stats ───────────────────────────────────────────────────
+async function fetchStats(){
+  try{
+    const d = await apiFetch('/api/users/stats');
+    document.getElementById('s-total').textContent = d.total;
+    document.getElementById('s-active').textContent = d.active;
+    document.getElementById('s-coins').textContent = fmtVnd(d.totalCoins);
+    document.getElementById('s-vip').textContent = d.vip;
+    document.getElementById('s-reg-today').textContent = 'Hôm nay: '+d.regToday;
+    document.getElementById('s-banned').textContent = 'Banned: '+d.banned;
+    document.getElementById('s-pending').textContent = 'Pending: '+d.pending;
+    document.getElementById('nav-cnt').textContent = d.total;
+  }catch(e){ console.error(e); }
+}
+
+// ── Table ───────────────────────────────────────────────────
+async function fetchUsers(page=1){
+  currentPage = page;
+  const search = document.getElementById('search').value;
+  const status = document.getElementById('f-status').value;
+  const role = document.getElementById('f-role').value;
+  const params = new URLSearchParams({ search, status, role, page, limit: 50 });
+
+  document.getElementById('tbl').innerHTML = `<tr class="loading-row"><td colspan="10"><span class="spinner"></span> Đang tải...</td></tr>`;
+  document.getElementById('empty-state').style.display='none';
+
+  try{
+    const d = await apiFetch(`/api/users?${params}`);
+    renderTable(d);
+    renderPagination(d);
+    document.getElementById('tbl-info').textContent = `${d.total} người dùng${search?' (đã lọc)':''}`;
+    fetchStats();
+  } catch(e){
+    toast(e.message,'err');
+    document.getElementById('tbl').innerHTML='';
+  }
+}
+
+function renderTable({data}){
+  const tb = document.getElementById('tbl');
+  const empty = document.getElementById('empty-state');
+  if(!data.length){ tb.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display='none';
+  const statusBadge = {
+    active:'<span class="badge active">● Active</span>',
+    banned:'<span class="badge banned">✕ Banned</span>',
+    pending:'<span class="badge pending">⏳ Pending</span>',
+  };
+  const roleBadge = {
+    vip:'<span class="badge vip">VIP</span>',
+    admin:'<span class="badge admin-r">ADMIN</span>',
+    user:'',
+  };
+  tb.innerHTML = data.map(u => {
+    const init = (u.username||'?')[0].toUpperCase();
+    return `<tr>
+      <td><div class="user-cell">
+        <div class="avatar">${init}</div>
+        <div>
+          <div class="user-name">${escHtml(u.username)}</div>
+          <div class="user-id">#${u._id} · ${escHtml(u.name||'—')} ${roleBadge[u.role]||''}</div>
+        </div>
+      </div></td>
+      <td><div style="font-size:12px">${escHtml(u.email||'—')}</div><div style="font-size:10px;color:var(--muted)">${escHtml(u.phone||'')}</div></td>
+      <td>${u.assigned_brand?`<span class="brand-pill">${escHtml(u.assigned_brand)}</span>`:'<span style="color:#444">—</span>'}</td>
+      <td><span class="coin-val">${fmt(u.coins)}</span></td>
+      <td><span class="token-val">${fmt(u.token)}</span></td>
+      <td style="color:var(--muted)">${fmtVnd(u.total_deposit)}</td>
+      <td>${u.isVip?'<span class="badge vip">VIP</span>':'<span style="color:#444;font-size:11px">Member</span>'}</td>
+      <td>${statusBadge[u.status]||u.status}</td>
+      <td style="color:var(--muted);font-size:11px">${u.created}</td>
+      <td><div class="actions">
+        <button class="btn sm gold-btn" onclick="openTopup(${u._id},'${escHtml(u.username)}',${u.coins},${u.token})" title="Nạp coin/token">💰</button>
+        <button class="btn sm" onclick="openEdit(${u._id})" title="Sửa">✏️</button>
+        <button class="btn sm danger" onclick="delUser(${u._id},'${escHtml(u.username)}')" title="Xóa">🗑</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderPagination({page, totalPages}){
+  const pg = document.getElementById('pagination');
+  if(totalPages<=1){ pg.innerHTML=''; return; }
+  let html = `<button class="pg-btn" onclick="fetchUsers(${page-1})" ${page<=1?'disabled':''}>‹</button>`;
+  for(let i=Math.max(1,page-2);i<=Math.min(totalPages,page+2);i++){
+    html += `<button class="pg-btn ${i===page?'active':''}" onclick="fetchUsers(${i})">${i}</button>`;
+  }
+  html += `<button class="pg-btn" onclick="fetchUsers(${page+1})" ${page>=totalPages?'disabled':''}>›</button>`;
+  pg.innerHTML = html;
+}
+
+function escHtml(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── CRUD ─────────────────────────────────────────────────────
+function openAdd(){
+  editId = null;
+  document.getElementById('modal-user-title').textContent = '+ Thêm người dùng mới';
+  ['f-username','f-name','f-email','f-phone','f-pass'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-brand').value='';
+  document.getElementById('f-status-u').value='active';
+  document.getElementById('f-role-u').value='user';
+  document.getElementById('f-coin').value=0;
+  document.getElementById('f-token').value=0;
+  document.getElementById('f-deposit').value=0;
+  document.getElementById('modal-user').classList.add('open');
+}
+
+async function openEdit(id){
+  editId = id;
+  document.getElementById('modal-user-title').textContent = '✏️ Đang tải...';
+  document.getElementById('modal-user').classList.add('open');
+  try{
+    const u = await apiFetch(`/api/users/${id}`);
+    document.getElementById('modal-user-title').textContent = '✏️ Sửa: '+u.username;
+    document.getElementById('f-username').value = u.username||'';
+    document.getElementById('f-name').value = u.name||'';
+    document.getElementById('f-email').value = u.email||'';
+    document.getElementById('f-phone').value = u.phone||'';
+    document.getElementById('f-pass').value = '';
+    document.getElementById('f-brand').value = u.assigned_brand||'';
+    document.getElementById('f-status-u').value = u.status||'active';
+    document.getElementById('f-role-u').value = u.role||'user';
+    document.getElementById('f-coin').value = u.coins||0;
+    document.getElementById('f-token').value = u.token||0;
+    document.getElementById('f-deposit').value = u.total_deposit||0;
+  }catch(e){ toast(e.message,'err'); closeModal('modal-user'); }
+}
+
+async function saveUser(){
+  const username = document.getElementById('f-username').value.trim();
+  if(!username){ toast('Username là bắt buộc!','err'); return; }
+  const btn = document.getElementById('btn-save-user');
+  btn.disabled=true; btn.textContent='⏳ Đang lưu...';
+  const body = {
+    username, name: document.getElementById('f-name').value.trim(),
+    email: document.getElementById('f-email').value.trim(),
+    phone: document.getElementById('f-phone').value.trim(),
+    password: document.getElementById('f-pass').value||undefined,
+    assigned_brand: document.getElementById('f-brand').value,
+    status: document.getElementById('f-status-u').value,
+    role: document.getElementById('f-role-u').value,
+    coins: Number(document.getElementById('f-coin').value)||0,
+    token: Number(document.getElementById('f-token').value)||0,
+    total_deposit: Number(document.getElementById('f-deposit').value)||0,
+  };
+  try{
+    if(editId){
+      await apiFetch(`/api/users/${editId}`, {method:'PUT', body:JSON.stringify(body)});
+      toast('Cập nhật user thành công!','ok');
+    } else {
+      await apiFetch('/api/users', {method:'POST', body:JSON.stringify(body)});
+      toast('Thêm user mới thành công!','ok');
+    }
+    closeModal('modal-user');
+    fetchUsers(currentPage);
+  }catch(e){ toast(e.message,'err'); }
+  finally{ btn.disabled=false; btn.innerHTML='💾 Lưu'; }
+}
+
+async function delUser(id, username){
+  if(!confirm(`Xóa user "${username}" (#${id})?\nHành động này không thể hoàn tác!`)) return;
+  try{
+    await apiFetch(`/api/users/${id}`, {method:'DELETE'});
+    toast('Đã xóa user!','info');
+    fetchUsers(currentPage);
+  }catch(e){ toast(e.message,'err'); }
+}
+
+// ── Topup ───────────────────────────────────────────────────
+function openTopup(id, username, coins, token){
+  topupId = id;
+  document.getElementById('tu-name').textContent = username+' (#'+id+')';
+  document.getElementById('tu-coin').textContent = fmt(coins);
+  document.getElementById('tu-token').textContent = fmt(token);
+  document.getElementById('tu-add-coin').value=0;
+  document.getElementById('tu-add-token').value=0;
+  document.getElementById('tu-add-deposit').value=0;
+  document.getElementById('tu-note').value='';
+  document.getElementById('modal-topup').classList.add('open');
+}
+
+async function doTopup(){
+  const add_coins = Number(document.getElementById('tu-add-coin').value)||0;
+  const add_token = Number(document.getElementById('tu-add-token').value)||0;
+  const add_deposit = Number(document.getElementById('tu-add-deposit').value)||0;
+  const note = document.getElementById('tu-note').value;
+  if(!add_coins&&!add_token&&!add_deposit){ toast('Nhập ít nhất 1 giá trị!','err'); return; }
+  const btn = document.getElementById('btn-topup');
+  btn.disabled=true; btn.textContent='⏳ Đang nạp...';
+  try{
+    const r = await apiFetch(`/api/users/${topupId}/topup`, {method:'POST', body:JSON.stringify({add_coins,add_token,add_deposit,note})});
+    let msg='Nạp thành công:';
+    if(add_coins) msg+=` +${fmt(add_coins)} coin`;
+    if(add_token) msg+=` +${fmt(add_token)} token`;
+    if(add_deposit) msg+=` +${fmtVnd(add_deposit)} nạp`;
+    toast(msg,'ok');
+    closeModal('modal-topup');
+    fetchUsers(currentPage);
+  }catch(e){ toast(e.message,'err'); }
+  finally{ btn.disabled=false; btn.innerHTML='✅ Xác nhận nạp'; }
+}
+
+// ── Export ──────────────────────────────────────────────────
+async function exportCSV(){
+  try{
+    const url = API+'/api/users/export/csv';
+    const res = await fetch(url, {headers:{'Authorization':'Bearer '+TOKEN}});
+    if(!res.ok) throw new Error('Lỗi xuất file');
+    const blob = await res.blob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `ironxslot_users_${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+    toast('Xuất Excel thành công!','ok');
+  }catch(e){ toast(e.message,'err'); }
+}
+
+// ── Close on overlay click ───────────────────────────────────
+['modal-user','modal-topup'].forEach(id=>{
+  document.getElementById(id).addEventListener('click',e=>{
+    if(e.target===e.currentTarget) closeModal(id);
+  });
+});
+
+// ── Clock ────────────────────────────────────────────────────
+setInterval(()=>{
+  document.getElementById('live-time').textContent = new Date().toLocaleString('vi-VN');
+},1000);
+
+// ── Init ─────────────────────────────────────────────────────
+fetchUsers(1);
+</script>
+</body>
+</html>

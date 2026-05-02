@@ -1,0 +1,117 @@
+{
+  "users": [
+    {
+      "_id": 21548,
+      "username": "tets123",
+      "name": "Trần Tấn",
+      "email": "tets123@gmail.com",
+      "phone": "0912345678",
+      "coins": 0,
+      "token": 50,
+      "total_deposit": 0,
+      "assigned_brand": "MM88",
+      "status": "active",
+      "role": "user",
+      "isVip": false,
+      "created": "2026-04-20"
+    },
+    {
+      "_id": 21100,
+      "username": "minh99",
+      "name": "Nguyễn Minh",
+      "email": "minh99@gmail.com",
+      "phone": "0987654321",
+      "coins": 1500000,
+      "token": 200,
+      "total_deposit": 3200000,
+      "assigned_brand": "QH88",
+      "status": "active",
+      "role": "vip",
+      "isVip": true,
+      "created": "2026-03-15"
+    },
+    {
+      "_id": 20888,
+      "username": "tuan22",
+      "name": "Lê Tuấn",
+      "email": "tuan22@yahoo.com",
+      "phone": "0905111222",
+      "coins": 250000,
+      "token": 30,
+      "total_deposit": 800000,
+      "assigned_brand": "F8BET",
+      "status": "active",
+      "role": "user",
+      "isVip": false,
+      "created": "2026-02-10"
+    },
+    {
+      "_id": 20777,
+      "username": "hung11",
+      "name": "Phạm Hùng",
+      "email": "hung11@gmail.com",
+      "phone": "0338765432",
+      "coins": 50000,
+      "token": 0,
+      "total_deposit": 200000,
+      "assigned_brand": "78WIN",
+      "status": "banned",
+      "role": "user",
+      "isVip": false,
+      "created": "2026-01-28"
+    },
+    {
+      "_id": 20500,
+      "username": "linh05",
+      "name": "Đinh Thị Linh",
+      "email": "linh05@gmail.com",
+      "phone": "0765432198",
+      "coins": 9999999,
+      "token": 500,
+      "total_deposit": 15000000,
+      "assigned_brand": "MM88",
+      "status": "active",
+      "role": "admin",
+      "isVip": true,
+      "created": "2025-12-01"
+    },
+    {
+      "_id": 19900,
+      "username": "khoa88",
+      "name": "Vũ Khoa",
+      "email": "khoa88@gmail.com",
+      "phone": "0912000111",
+      "coins": 120000,
+      "token": 80,
+      "total_deposit": 500000,
+      "assigned_brand": "SHBET",
+      "status": "pending",
+      "role": "user",
+      "isVip": false,
+      "created": "2026-04-30"
+    },
+    {
+      "_id": 19750,
+      "username": "vyvy90",
+      "name": "Ngô Vy",
+      "email": "vyvy90@gmail.com",
+      "phone": "0987111222",
+      "coins": 800000,
+      "token": 150,
+      "total_deposit": 2500000,
+      "assigned_brand": "U888",
+      "status": "active",
+      "role": "vip",
+      "isVip": true,
+      "created": "2026-03-22"
+    }
+  ],
+  "admins": [
+    {
+      "id": 1,
+      "username": "admin",
+      "password": "$2a$10$mXBJ7SOxPRiD6/G94/0C8eH8ft20XyKN593dViwChCP.yVh4rspji",
+      "role": "superadmin"
+    }
+  ]
+}
